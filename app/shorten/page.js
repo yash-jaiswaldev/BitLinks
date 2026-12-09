@@ -1,0 +1,59 @@
+"use client"
+import React, { useState } from 'react'
+import Link from 'next/link'
+
+const Shorten = () => {
+    const [url, seturl] = useState("")
+    const [shorturl, setshorturl] = useState("")
+    const [generated, setGenerated] = useState("")
+    const generate = () => {
+        const myHeaders = new Headers();
+        myHeaders.append("Content-Type", "application/json");
+
+        const raw = JSON.stringify({
+            "url": url,
+            "shorturl": shorturl
+        });
+
+        const requestOptions = {
+            method: "POST",
+            headers: myHeaders,
+            body: raw,
+            redirect: "follow"
+        };
+
+        fetch("/api/generate", requestOptions)
+            .then((response) => response.json())
+            .then((result) => {
+                setGenerated(`${process.env.NEXT_PUBLIC_HOST}/${shorturl}`)
+                seturl("")
+                setshorturl("")
+                console.log(result)
+                alert(result.message)
+            }
+            )
+            .catch((error) => console.error(error));
+    }
+
+    return (
+        <div className='mx-auto max-w-3xl bg-white border border-slate-400 my-16 p-8 rounded-lg flex flex-col gap-6'>
+            <h1 className='font-bold text-xl text-center'>Generate Your short URL</h1>
+            <div className='flex flex-col gap-4 w-xl'>
+                <input type="text" placeholder='Enter Your URL'
+                    value={url}
+                    onChange={e => { seturl(e.target.value) }} className='bg-white border border-gray-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none rounded-md px-4 py-2 focus:outline-purple-600' />
+                <input type="text" className='px-4 py-2 border border-gray-200 focus:border-violet-500 focus:ring-2 focus:ring-violet-200 outline-none rounded-md bg-gray-50' placeholder='Enter Your preferred short URL text'
+                    value={shorturl}
+                    onChange={e => { setshorturl(e.target.value) }} />
+                <button onClick={generate} className='bg-indigo-600 hover:bg-indigo-700 cursor-pointer text-white p-3 shadow-lg rounded-lg py-1 mx-2 font-bold'>Generate</button>
+            </div>
+            {generated && <> <span className='font-bold text-lg'>Your Link </span><code>
+                <Link target="_blank" href={generated}>{generated}</Link>
+            </code>
+            </>}
+
+        </div>
+    )
+}
+
+export default Shorten
