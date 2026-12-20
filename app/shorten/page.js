@@ -7,6 +7,10 @@ const Shorten = () => {
     const [shorturl, setshorturl] = useState("")
     const [generated, setGenerated] = useState("")
     const generate = () => {
+        if (!url.trim() || !shorturl.trim()) {
+    alert("URL aur short text dono bharo")
+    return
+  }
         const myHeaders = new Headers();
         myHeaders.append("Content-Type", "application/json");
 
